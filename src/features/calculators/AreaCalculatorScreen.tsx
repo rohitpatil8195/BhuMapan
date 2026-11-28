@@ -1,0 +1,19 @@
+import React, {useMemo, useState} from 'react';
+import {Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
+import {calculateRectangleArea, convertArea, formatArea, type AreaUnit} from '../../utils/landMath';
+
+const units: {key: AreaUnit; label: string}[] = [{key:'sq_m',label:'m²'}, {key:'sq_ft',label:'ft²'}, {key:'acre',label:'acre'}, {key:'hectare',label:'hectare'}, {key:'guntha',label:'guntha'}];
+
+export function AreaCalculatorScreen() {
+  const [length, setLength] = useState(''); const [width, setWidth] = useState(''); const [unit, setUnit] = useState<AreaUnit>('sq_m');
+  const answer = useMemo(() => {try {return calculateRectangleArea(Number(length), Number(width));} catch {return null;}}, [length, width]);
+  return <ScrollView contentContainerStyle={styles.page}><Text style={styles.eyebrow}>OFFLINE TOOL</Text><Text style={styles.title}>Area calculator</Text><Text style={styles.subtitle}>Calculate a rectangular plot in metres, then view common Maharashtra land units.</Text>
+    <View style={styles.card}><Field label="Length (metres)" value={length} onChange={setLength}/><Field label="Width (metres)" value={width} onChange={setWidth}/>
+      <Text style={styles.label}>Show result in</Text><View style={styles.chips}>{units.map(item => <Pressable key={item.key} onPress={() => setUnit(item.key)} style={[styles.chip, unit === item.key && styles.selected]}><Text style={[styles.chipText,unit===item.key&&styles.selectedText]}>{item.label}</Text></Pressable>)}</View>
+      <View style={styles.result}><Text style={styles.resultLabel}>AREA</Text><Text style={styles.resultValue}>{answer === null ? '—' : `${formatArea(convertArea(answer, 'sq_m', unit))} ${units.find(x => x.key === unit)?.label}`}</Text>{answer !== null && <Text style={styles.base}>{formatArea(answer)} m² · {formatArea(convertArea(answer,'sq_m','guntha'))} guntha</Text>}</View>
+      <Pressable onPress={() => {setLength('');setWidth('');}} style={styles.clear}><Text style={styles.clearText}>Clear values</Text></Pressable>
+    </View><Text style={styles.note}>For irregular plots, use surveyed coordinates or a certified plan. This calculator does not establish legal boundaries.</Text>
+  </ScrollView>;
+}
+function Field({label,value,onChange}:{label:string;value:string;onChange:(value:string)=>void}) {return <View><Text style={styles.label}>{label}</Text><TextInput value={value} onChangeText={onChange} placeholder="0" placeholderTextColor="#90a099" keyboardType="decimal-pad" style={styles.input}/></View>}
+const styles=StyleSheet.create({page:{padding:20,flexGrow:1,backgroundColor:'#f5f8f6'},eyebrow:{fontSize:11,fontWeight:'800',letterSpacing:1.2,color:'#397359',marginTop:8},title:{fontSize:31,fontWeight:'900',color:'#143b2a',marginTop:5},subtitle:{color:'#5d7068',fontSize:15,lineHeight:22,marginTop:5},card:{backgroundColor:'#fff',borderRadius:18,padding:16,marginTop:20,elevation:2,shadowColor:'#1f3b2d',shadowOpacity:.07,shadowRadius:12},label:{fontSize:13,fontWeight:'700',color:'#425466',marginTop:12,marginBottom:7},input:{height:50,borderWidth:1,borderColor:'#d7e1dd',borderRadius:12,paddingHorizontal:14,fontSize:17,color:'#173b2c'},chips:{flexDirection:'row',flexWrap:'wrap',gap:8},chip:{borderWidth:1,borderColor:'#cddbd4',borderRadius:18,paddingHorizontal:11,paddingVertical:8},selected:{backgroundColor:'#176948',borderColor:'#176948'},chipText:{fontSize:13,color:'#4f625a'},selectedText:{color:'#fff',fontWeight:'800'},result:{marginTop:23,backgroundColor:'#e8f4ec',padding:18,borderRadius:13},resultLabel:{fontSize:11,fontWeight:'900',color:'#397359',letterSpacing:1},resultValue:{fontSize:27,fontWeight:'900',color:'#173b2c',marginTop:4},base:{fontSize:13,color:'#547264',marginTop:3},clear:{alignSelf:'flex-start',marginTop:18,paddingVertical:5},clearText:{fontWeight:'800',color:'#277151'},note:{fontSize:12,lineHeight:18,color:'#66776e',margin:20}});

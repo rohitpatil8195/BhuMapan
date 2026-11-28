@@ -1,6 +1,53 @@
 This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
 
-# Getting Started
+# BHUMAPAN
+
+Native React Native foundation for a Maharashtra land-survey toolkit.
+
+## Current implementation
+
+- Native Cadastral Explorer: district → taluka → village → parcel lookup.
+- Read-only connection to the public MahaParcel/MRSAC catalogue.
+- Parcel/PIN filtering and source-attribute inspection.
+- Offline rectangular-area calculator with square metres, square feet, acres, hectares and gunthas.
+
+The cadastral feed is a reference layer only. It must not be represented as a certified land record, legal boundary, or ownership record.
+
+## Cadastral API reference
+
+The API is configured in `src/constants/config.ts`. Its public base URL is:
+
+`https://yrwxrlqqli3zo7xvpihbhywp7e0alpse.lambda-url.ap-south-1.on.aws`
+
+| Endpoint | Parameters | Response |
+| --- | --- | --- |
+| `GET /api/districts` | — | `[{ id, name }]` |
+| `GET /api/talukas` | `district` | `[{ id, name }]` |
+| `GET /api/villages` | `district`, `taluka` | `[{ id, name }]` |
+| `GET /api/plots` | `district`, `taluka`, `village` | GeoJSON `FeatureCollection` |
+| `GET /api/stats` | — | catalogue counts |
+
+No credentials are embedded in the app. Connectivity is required only for the cadastral catalogue; the area calculator operates offline.
+
+## Google Maps setup
+
+Selecting a loaded parcel opens a full-screen stack route and highlights its GeoJSON boundary on a hybrid Google map. Before creating an Android build, add a restricted Maps SDK for Android key to `~/.gradle/gradle.properties` (or CI secrets):
+
+```properties
+GOOGLE_MAPS_API_KEY=your_restricted_key
+```
+
+Do not commit this key. The map route remains a cadastral reference view, not a legal boundary record.
+
+## Run checks
+
+```sh
+npm run typecheck
+npm run lint
+npm test
+```
+
+## Getting Started
 
 > **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
 
