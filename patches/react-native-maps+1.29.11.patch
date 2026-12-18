@@ -1,0 +1,56 @@
+diff --git a/node_modules/react-native-maps/ios/AirGoogleMaps/RNMapsGooglePolygonView.mm b/node_modules/react-native-maps/ios/AirGoogleMaps/RNMapsGooglePolygonView.mm
+index 641537e..abb62ba 100644
+--- a/node_modules/react-native-maps/ios/AirGoogleMaps/RNMapsGooglePolygonView.mm
++++ b/node_modules/react-native-maps/ios/AirGoogleMaps/RNMapsGooglePolygonView.mm
+@@ -59,6 +59,11 @@ @interface RNMapsGooglePolygonView () <RCTRNMapsGooglePolygonViewProtocol>
+ 
+ @implementation RNMapsGooglePolygonView {
+     AIRGMSPolygon *_view;
++    __weak AIRGoogleMap *_pendingMap;
++}
++
++static inline BOOL RNMapsPolygonHasRenderablePath(AIRGMSPolygon *polygon) {
++    return polygon != nil && polygon.path != nil && polygon.path.count >= 3;
+ }
+ 
+ 
+@@ -73,11 +78,19 @@ + (ComponentDescriptorProvider)componentDescriptorProvider
+ 
+ - (void) didInsertInMap:(AIRGoogleMap*) map
+ {
+-    _view.map = map;
++    if (!_view){
++        [self prepareContentView];
++    }
++
++    _pendingMap = map;
++    if (RNMapsPolygonHasRenderablePath(_view)) {
++        _view.map = map;
++    }
+ }
+ 
+ -(void) didRemoveFromMap
+ {
++    _pendingMap = nil;
+     _view.map = nil;
+     _view = nil;
+ }
+@@ -134,6 +147,7 @@ - (void) prepareForRecycle
+     [super prepareForRecycle];
+     static const auto defaultProps = std::make_shared<const RNMapsGooglePolygonProps>();
+     _props = defaultProps;
++    _pendingMap = nil;
+     _view = nil;
+ }
+ 
+@@ -190,6 +204,10 @@ - (void)updateProps:(Props::Shared const &)props oldProps:(Props::Shared const &
+           [path addCoordinate:coordinates];
+         }
+         _view.path = path;
++
++        if (_pendingMap && RNMapsPolygonHasRenderablePath(_view) && _view.map != _pendingMap) {
++            _view.map = _pendingMap;
++        }
+     }
+ 
+     if (!areHolesEqual(newViewProps.holes, oldViewProps.holes)){

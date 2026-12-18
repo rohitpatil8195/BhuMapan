@@ -16,6 +16,9 @@ end
 
 target 'BhuMapan' do
   config = use_native_modules!
+  rn_maps_path = '../node_modules/react-native-maps'
+
+  pod 'react-native-maps/Google', :path => rn_maps_path
 
   use_react_native!(
     :path => config[:reactNativePath],
@@ -30,6 +33,11 @@ target 'BhuMapan' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
-    $MLRN.post_install(installer)
+
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |build_configuration|
+        build_configuration.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'
+      end
+    end
   end
 end
